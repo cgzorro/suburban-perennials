@@ -6,7 +6,7 @@
   <title>Suburban Perennials</title>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-NFMZDY1SL0"></script>
-  <script>a
+  <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
@@ -19,6 +19,9 @@
     }
     var _fxSearchTimers = {}, _fxLastSearch = {};
     function fxTrackSearch(term, count, context){
+      try {
+      if (typeof _fxSearchTimers !== 'object' || !_fxSearchTimers) { _fxSearchTimers = {}; }
+      if (typeof _fxLastSearch !== 'object' || !_fxLastSearch) { _fxLastSearch = {}; }
       term = (term || '').trim();
       context = context || 'browse';
       if (!term || term.length < 2) return;
@@ -29,6 +32,7 @@
         fxTrack('search', { search_term: term, results_count: count | 0, search_context: context });
         if (!count) fxTrack('no_result_search', { search_term: term, search_context: context });
       }, 700);
+      } catch (e) { /* analytics must never block search */ }
     }
     var FX_DEPT_ZONES = { 'annuals': 1, 'sun-perennials': 1, 'shade-perennials': 1, 'tropicals': 1 };
     function fxResolution(zoneIds){
@@ -2450,6 +2454,59 @@
     .fx-fb-q, .fx-fb-thanks { color: var(--text-muted); font-size: 13px; }
     .fx-fb-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 9px; width: 36px; height: 30px; font-size: 15px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: border-color .15s, background .15s; }
     .fx-fb-btn:hover { border-color: var(--accent); background: var(--bg-soft); }
+
+    /* Mobile top nav: all three tabs always visible, no clipping behind theme toggle */
+    @media (max-width: 640px) {
+      .hero-actions {
+        display: flex;
+        width: 100%;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .view-tabs-shell {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: visible;
+      }
+      .view-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 6px;
+        overflow: visible;
+        padding: 0;
+        scroll-padding-right: 0;
+      }
+      .view-tab {
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        min-width: 0;
+        min-height: 58px;
+        padding: 8px 4px;
+        border-radius: 16px;
+        font-size: 0.76rem;
+        line-height: 1.1;
+        text-align: center;
+        white-space: normal;
+      }
+      .view-tab .tab-icon,
+      .view-tab .tab-icon svg {
+        width: 20px;
+        height: 20px;
+        flex-basis: auto;
+      }
+      .nav-controls {
+        flex: 0 0 auto;
+        align-items: stretch;
+      }
+      .theme-toggle {
+        width: 44px;
+        height: auto;
+        min-height: 58px;
+        border-radius: 16px;
+      }
+    }
 </style>
 </head>
 <body>
@@ -5337,6 +5394,15 @@ function renderDefinitions() {
         state.finderRevealMap = true;
         applyFinderFilters();
       });
+      els.finderSearch.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          state.finderFocusedZoneId = "";
+          state.finderRevealMap = true;
+          applyFinderFilters();
+          els.finderSearch.blur();
+        }
+      });
       els.finderCategory.addEventListener("change", () => {
         state.finderFocusedZoneId = "";
         state.finderRevealMap = true;
@@ -5356,6 +5422,9 @@ function renderDefinitions() {
       window.addEventListener("resize", syncMobileMapUi);
 
       els.kioskSearch.addEventListener("input", () => { renderKioskActions(); applyKioskFilters(); });
+      els.kioskSearch.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); renderKioskActions(); applyKioskFilters(); els.kioskSearch.blur(); }
+      });
       els.kioskOpenLargeMap?.addEventListener("click", () => {
         const item = getKioskItems().find(entry => entry.id === state.selectedKioskId);
         if (!item) return;
