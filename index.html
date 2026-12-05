@@ -2455,6 +2455,76 @@
     .fx-fb-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 9px; width: 36px; height: 30px; font-size: 15px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: border-color .15s, background .15s; }
     .fx-fb-btn:hover { border-color: var(--accent); background: var(--bg-soft); }
 
+    /* Search + Go button */
+    .search-go {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .search-go input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .search-go-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 18px;
+      min-width: 76px;
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+      color: #fff;
+      font-weight: 850;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 8px 18px rgba(98, 184, 79, 0.2);
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .search-go-btn svg { width: 18px; height: 18px; }
+    .search-go-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .search-go-btn:active { transform: translateY(0); filter: brightness(.96); }
+    .search-go-btn:focus-visible { outline: 3px solid rgba(123, 208, 95, 0.45); outline-offset: 2px; }
+    @media (max-width: 900px) {
+      .search-go-btn { border-radius: 14px; padding: 0 14px; min-width: 64px; }
+    }
+
+    /* Clear filters: outlined so it reads differently from the green Go button */
+    #clearFilters.btn.clear-active {
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--accent-2);
+    }
+    html[data-theme="light"] #clearFilters.btn.clear-active {
+      color: #3f8f2c;
+    }
+    #clearFilters.btn.clear-active:hover {
+      background: rgba(123, 208, 95, 0.12);
+    }
+
+    /* Search feedback: Go button press + results flash */
+    @keyframes fxGoPress {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    @keyframes fxResultsFlash {
+      0% { box-shadow: 0 0 0 0 rgba(123, 208, 95, 0); opacity: .5; }
+      30% { box-shadow: 0 0 0 4px rgba(123, 208, 95, 0.55); opacity: 1; }
+      100% { box-shadow: 0 0 0 0 rgba(123, 208, 95, 0); opacity: 1; }
+    }
+    .search-go-btn.is-going { animation: fxGoPress .32s ease; }
+    .search-flash {
+      animation: fxResultsFlash .85s ease-out;
+      border-radius: 24px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .search-go-btn.is-going,
+      .search-flash { animation: none; }
+    }
+
     /* Mobile top nav: all three tabs always visible, no clipping behind theme toggle */
     @media (max-width: 640px) {
       .hero-actions {
@@ -2571,7 +2641,10 @@
         <div class="controls-grid">
           <div class="field">
             <label for="searchInput">Search catalog</label>
-            <input id="searchInput" type="text" placeholder="Name, common name, genus, SKU" />
+            <div class="search-go">
+              <input id="searchInput" type="search" enterkeyhint="search" placeholder="Name, common name, genus, SKU" />
+              <button type="button" class="search-go-btn" data-go="browser" aria-label="Search">Go <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+            </div>
           </div>
 
           <div class="field">
@@ -2692,7 +2765,10 @@
         <div class="finder-toolbar">
           <div class="finder-field">
             <label for="finderSearch">Find it in the nursery</label>
-            <input id="finderSearch" type="search" placeholder="Try hydrangea, Japanese maple, yew, dogwood, viburnum..." />
+            <div class="search-go">
+              <input id="finderSearch" type="search" enterkeyhint="search" placeholder="Try hydrangea, Japanese maple, yew, dogwood, viburnum..." />
+              <button type="button" class="search-go-btn" data-go="finder" aria-label="Search">Go <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+            </div>
           </div>
 
           <div class="finder-field">
@@ -2814,7 +2890,10 @@
           </div>
           <div class="kiosk-field">
             <label for="kioskSearch">Find a plant</label>
-            <input id="kioskSearch" type="search" placeholder="Search roses, conifers, hydrangeas, Japanese maples..." />
+            <div class="search-go">
+              <input id="kioskSearch" type="search" enterkeyhint="search" placeholder="Search roses, conifers, hydrangeas, Japanese maples..." />
+              <button type="button" class="search-go-btn" data-go="kiosk" aria-label="Search">Go <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+            </div>
           </div>
           <div class="kiosk-actions" id="kioskActions"></div>
         </div>
@@ -4791,6 +4870,71 @@ function renderDefinitions() {
       state.finderRevealMap = false;
     }
 
+    // Scroll a results area into view after a search (Plant Browser + Kiosk),
+    // mirroring the Nursery Finder's reveal-on-search behavior.
+    const _resultsScroll = { timers: {}, lastQuery: {} };
+    function scrollResultsIntoView(target) {
+      if (!target) return;
+      requestAnimationFrame(() => {
+        const rect = target.getBoundingClientRect();
+        const alreadyVisible = rect.top >= 0 && rect.top < 90;
+        if (!alreadyVisible) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    function queueResultsScroll(key, query, target) {
+      clearTimeout(_resultsScroll.timers[key]);
+      const q = (query || "").trim();
+      if (window.innerWidth > 900 || q.length < 3) return;
+      _resultsScroll.timers[key] = setTimeout(() => {
+        if (_resultsScroll.lastQuery[key] === q) return;
+        _resultsScroll.lastQuery[key] = q;
+        scrollResultsIntoView(target);
+      }, 900);
+    }
+    function runResultsScrollNow(key, query, target, input) {
+      clearTimeout(_resultsScroll.timers[key]);
+      _resultsScroll.lastQuery[key] = (query || "").trim();
+      if (input) input.blur();
+      scrollResultsIntoView(target);
+      flashSearchFeedback(key);
+    }
+
+    function restartAnimClass(el, cls) {
+      if (!el) return;
+      el.classList.remove(cls);
+      void el.offsetWidth; // restart animation if pressed again quickly
+      el.classList.add(cls);
+      el.addEventListener("animationend", () => el.classList.remove(cls), { once: true });
+    }
+
+    function flashSearchFeedback(key) {
+      restartAnimClass(document.querySelector(`.search-go-btn[data-go="${key}"]`), "is-going");
+      let targets = [];
+      if (key === "browser") targets = [els.summaryBar, els.results];
+      else if (key === "kiosk") targets = [els.kioskResults];
+      else if (key === "finder") targets = [els.finderResults?.closest(".panel"), finderMapScrollTarget()];
+      targets.filter(Boolean).forEach(el => restartAnimClass(el, "search-flash"));
+    }
+
+    function runSearchGo(kind) {
+      if (kind === "browser") {
+        applyFilters();
+        runResultsScrollNow("browser", els.searchInput.value, els.summaryBar, els.searchInput);
+      } else if (kind === "kiosk") {
+        renderKioskActions();
+        applyKioskFilters();
+        runResultsScrollNow("kiosk", els.kioskSearch.value, els.kioskResults, els.kioskSearch);
+      } else if (kind === "finder") {
+        state.finderFocusedZoneId = "";
+        state.finderRevealMap = false;
+        applyFinderFilters();
+        const target = window.innerWidth > 900
+          ? (document.querySelector("#finderView .finder-layout") || els.finderResults)
+          : (finderMapScrollTarget() || els.finderResults);
+        runResultsScrollNow("finder", els.finderSearch.value, target, els.finderSearch);
+      }
+    }
+
     function getFinderCategoryMeta(category) {
       const cat = normalizeCategoryKey(category || "");
       if (!cat) return null;
@@ -5368,7 +5512,16 @@ function renderDefinitions() {
         await setScanPanelOpen(!state.scanPanelOpen);
       });
 
-      els.searchInput.addEventListener("input", applyFilters);
+      els.searchInput.addEventListener("input", () => {
+        applyFilters();
+        queueResultsScroll("browser", els.searchInput.value, els.summaryBar);
+      });
+      els.searchInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); runSearchGo("browser"); }
+      });
+      document.querySelectorAll(".search-go-btn[data-go]").forEach(btn => {
+        btn.addEventListener("click", () => runSearchGo(btn.dataset.go));
+      });
       els.exposureFilter.addEventListener("change", applyFilters);
       els.groupFilter.addEventListener("change", applyFilters);
       els.colorFilter.addEventListener("change", applyFilters);
@@ -5395,13 +5548,7 @@ function renderDefinitions() {
         applyFinderFilters();
       });
       els.finderSearch.addEventListener("keydown", e => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          state.finderFocusedZoneId = "";
-          state.finderRevealMap = true;
-          applyFinderFilters();
-          els.finderSearch.blur();
-        }
+        if (e.key === "Enter") { e.preventDefault(); runSearchGo("finder"); }
       });
       els.finderCategory.addEventListener("change", () => {
         state.finderFocusedZoneId = "";
@@ -5421,9 +5568,13 @@ function renderDefinitions() {
 
       window.addEventListener("resize", syncMobileMapUi);
 
-      els.kioskSearch.addEventListener("input", () => { renderKioskActions(); applyKioskFilters(); });
+      els.kioskSearch.addEventListener("input", () => {
+        renderKioskActions();
+        applyKioskFilters();
+        queueResultsScroll("kiosk", els.kioskSearch.value, els.kioskResults);
+      });
       els.kioskSearch.addEventListener("keydown", e => {
-        if (e.key === "Enter") { e.preventDefault(); renderKioskActions(); applyKioskFilters(); els.kioskSearch.blur(); }
+        if (e.key === "Enter") { e.preventDefault(); runSearchGo("kiosk"); }
       });
       els.kioskOpenLargeMap?.addEventListener("click", () => {
         const item = getKioskItems().find(entry => entry.id === state.selectedKioskId);
