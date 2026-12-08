@@ -3616,6 +3616,8 @@
       const sourceType = normalizeText(plant.item_type || plant.source_department || plant.category);
 
       if (isRosePlant(plant)) return "Roses";
+      // Conifers and shrubs added from the online store (Dec 2026): group by store department
+      if (plant.map_type !== undefined && /^(conifers|evergreen shrubs|flowering shrubs)$/i.test(plant.source_department || "")) return plant.source_department;
 
       if (isConiferPlant(plant)) {
         return "Conifers";
@@ -4239,6 +4241,12 @@
     }
 
     function kioskZoneMetaForPlant(plant) {
+      // Conifers and shrubs from the online store: place each where the printed nursery map puts its plant type
+      if (plant && plant.map_type !== undefined) {
+        const base = NURSERY_ITEMS.find(n => n.name === plant.map_type);
+        if (base) return { zoneIds: [...base.zoneIds], locationLabel: base.locationLabel, area: base.area, flagColor: base.flagColor || "", flagId: "", topCategory: plant.category === "Tree" ? "Tree" : "Shrub" };
+        return { zoneIds: ["field-shrub"], locationLabel: "Shrub Field", area: "Flowering Shrubs", flagColor: "", flagId: "", noFlag: true, topCategory: "Shrub" };
+      }
       const group = getPlantGroup(plant);
       const exposure = getExposure(plant);
       const category = normalizeText(plant.category);
